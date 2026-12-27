@@ -1,11 +1,9 @@
 # Troubleshooting
 
-## `gi` does something else
+## `ign` does something else
 
-Run `type gi` (or `Get-Command gi` in PowerShell).
-
-- A shell function usually means Oh My Zsh's `gitignore` plugin. Remove it from `plugins=(...)`.
-- In PowerShell, `gi` is an alias for `Get-Item`. See [Shell setup](shells.md#powershell).
+Run `type ign` (or `Get-Command ign` in PowerShell). A shell function with that name is usually defined in
+your shell startup file; remove it so the binary on your `PATH` runs instead.
 
 ## `.gitignore exists; pass --append or --force`
 
@@ -13,12 +11,12 @@ There is no terminal to ask in, as in a script or CI job. Choose one of the two 
 
 ## `section ... has no end marker`
 
-A marker line was removed or edited. Restore the matching `# >>> gi:` or `# <<< gi:` line, or delete both
-and run `gi` again.
+A marker line was removed or edited. Restore the matching `# >>> ign:` or `# <<< ign:` line, or delete both
+and run `ign` again.
 
 ## The same template appears twice
 
-The older section's markers were changed, so `gi` could not find it and added a new one. Delete the old copy.
+The older section's markers were changed, so `ign` could not find it and added a new one. Delete the old copy.
 
 ## A file is still tracked by Git
 
@@ -32,10 +30,10 @@ git rm --cached <file>
 
 ## `could not refresh templates`
 
-`gi` used the local copy. Check your connection or set `HTTPS_PROXY`. To stop trying, see
+`ign` used the local copy. Check your connection or set `HTTPS_PROXY`. To stop trying, see
 [Updates and offline use](updates.md).
 
 ## `config file ... does not exist`
 
-A custom config file set with `gi config set-path` has moved. Run `gi config init` to recreate it there, or
-`gi config reset-path`.
+A custom config file set with `ign config set-path` has moved. Run `ign config init` to recreate it there, or
+`ign config reset-path`.

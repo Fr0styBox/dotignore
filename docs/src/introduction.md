@@ -1,9 +1,9 @@
 # Introduction
 
-`gi` builds `.gitignore` files from the [github/gitignore](https://github.com/github/gitignore) templates.
+`ign` builds `.gitignore` files from the [github/gitignore](https://github.com/github/gitignore) templates.
 
 ```sh
-gi python macos
+ign python macos
 ```
 
 That writes both templates to `./.gitignore`, creating the file if needed.

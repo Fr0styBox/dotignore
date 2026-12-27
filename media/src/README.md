@@ -1,10 +1,10 @@
-# gitignore-cli SVG Banner
+# dotignore SVG Banner
 
-This directory contains the source code for generating the SVG banner for the gitignore-cli project.
+This directory contains the source code for generating the SVG banner for the dotignore project.
 
 ```sh
-# Write exact SVG to assets/banner.svg
-python3 generate_banner.py
+# Write exact SVG to media/banner.svg
+python media/src/generate_banner.py
 ```
 
 ## Optional
@@ -12,5 +12,5 @@ python3 generate_banner.py
 Add to CI if you want to ensure the SVG banner is up-to-date.
 
 ```sh
-python3 generate_banner.py && git diff --exit-code assets/banner.svg
+python media/src/generate_banner.py && git diff --exit-code media/banner.svg
 ```

@@ -1,7 +1,7 @@
 # Contributing and releasing
 
 Bug reports and pull requests are welcome on
-[GitHub](https://github.com/d-daemon/gitignore-cli).
+[GitHub](https://github.com/d-daemon/dotignore).
 
 ## Development
 
@@ -47,14 +47,14 @@ To try the builds without releasing, run the **Release** workflow by hand from t
 
 ## First-time setup
 
-1. Create the public repositories `gitignore-cli` and `homebrew-tap`, and push both.
+1. Create the public repositories `dotignore` and `homebrew-tap`, and push both.
 2. In **Settings → Pages**, set the source to **GitHub Actions**.
 3. In **Settings → Actions → General**, allow GitHub Actions to create pull requests.
 4. Create a fine-grained token with **Contents: read and write** on `homebrew-tap` only. Save it in this
    repository as the secret `HOMEBREW_TAP_TOKEN`. Renew it before it expires.
 5. Run the **Release** workflow by hand to check all five builds.
 6. Publish the first version yourself with `cargo publish`, which crates.io requires for a new crate.
-7. In the crate's settings on crates.io, add a Trusted Publisher: repository `d-daemon/gitignore-cli`,
+7. In the crate's settings on crates.io, add a Trusted Publisher: repository `d-daemon/dotignore`,
    workflow `release.yml`.
 8. Tag `v0.1.0` and push the tag.
 

@@ -16,36 +16,37 @@ Templates: NAME or SCOPE:NAME, where SCOPE is root, global or community.
 A bundle from your config can be used wherever a template name can.
 
 Examples:
-  gi python macos            add two templates to ./.gitignore
-  gi -p global:vim           print without writing
-  gi -g macos                add to Git's global excludes file
+  ign add python macos        add two templates to ./.gitignore
+  ign -p global:vim           print without writing
+  ign -g macos                add to Git's global excludes file
 
-Configuration (see `gi config --help`):
-  gi config init                          write a starter config file
-  gi config set aliases.tf Terraform      add an alias
-  gi config aliases                       list built-in aliases and yours
-  gi config set bundles.desktop windows macos linux vscode intellij
-  gi desktop python                       use the bundle
-  gi config set offline true              never use the network
-  gi config set update.auto false         update only with `gi update`
-  gi config set update.max_age_days 14    days between refreshes (default 7)
-  gi config unset aliases.tf              remove a setting
-  gi config show                          print the config file
-  gi config set-path ~/dotfiles/gi.toml   keep the config elsewhere
+Configuration (see `ign config --help`):
+  ign config init                          write a starter config file
+  ign config set aliases.tf Terraform      add an alias
+  ign config aliases                       list built-in aliases and yours
+  ign config set bundles.desktop windows macos linux vscode intellij
+  ign desktop python                       use the bundle
+  ign config set offline true              never use the network
+  ign config set update.auto false         update only with `ign update`
+  ign config set update.max_age_days 14    days between refreshes (default 7)
+  ign config unset aliases.tf              remove a setting
+  ign config show                          print the config file
+  ign config set-path ~/dotfiles/ign.toml  keep the config elsewhere
 
-The config file is ~/.config/gitignore-cli/config.toml ($XDG_CONFIG_HOME is
-honoured) unless changed with `gi config set-path`; `gi config path` prints it.
+The config file is ~/.config/dotignore/config.toml ($XDG_CONFIG_HOME is
+honoured) unless changed with `ign config set-path`; `ign config path` prints it.
 
 Environment:
-  GI_NO_AUTO_UPDATE=1        disable the automatic refresh
+  IGN_NO_AUTO_UPDATE=1        disable the automatic refresh
 
-Exit status: 0 success, 1 failure, 2 usage error, 3 template not found.";
+Exit status:
+  0 = success, 1 = failure, 2 = usage error, 3 = template not found.";
 
 #[derive(Parser)]
 #[command(
-    name = "gi",
+    name = "ign",
     version,
-    about = "Build .gitignore files from github/gitignore templates",
+    about = "Build ignore files from github/gitignore templates",
     after_help = AFTER_HELP,
     args_conflicts_with_subcommands = true
 )]
@@ -134,10 +135,10 @@ Keys:
   bundles.<NAME>        one or more template names or aliases
 
 Examples:
-  gi config set offline true
-  gi config set update.max_age_days 14
-  gi config set aliases.ml community:Python/JupyterNotebooks
-  gi config set bundles.desktop windows macos linux vscode intellij")]
+  ign config set offline true
+  ign config set update.max_age_days 14
+  ign config set aliases.ml community:Python/JupyterNotebooks
+  ign config set bundles.desktop windows macos linux vscode intellij")]
     Set {
         key: String,
         #[arg(required = true)]
@@ -145,7 +146,7 @@ Examples:
     },
     /// Remove a setting
     Unset {
-        /// A key listed in `gi config set --help`
+        /// A key listed in `ign config set --help`
         key: String,
     },
 }
@@ -167,14 +168,14 @@ pub fn run() -> ExitCode {
     let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|e| e.exit());
     match dispatch(cli) {
         Ok(()) => ExitCode::SUCCESS,
-        // A closed pipe, as in `gi list | head`, is not an error.
+        // A closed pipe, as in `ign list | head`, is not an error.
         Err(Failure::Run(m)) if m.contains("Broken pipe") => ExitCode::SUCCESS,
         Err(Failure::Run(m)) => {
-            eprintln!("gi: {m}");
+            eprintln!("ign: {m}");
             ExitCode::from(1)
         }
         Err(Failure::Usage(m)) => {
-            eprintln!("gi: {m}");
+            eprintln!("ign: {m}");
             ExitCode::from(2)
         }
         Err(Failure::NotFound) => ExitCode::from(3),
@@ -198,7 +199,7 @@ fn settings() -> Result<config::Config, Failure> {
 /// The current store, refreshed first when it is due and the settings allow.
 fn store(offline: bool, config: &config::Config) -> Store {
     let store = source::load();
-    let disabled = env::var_os("GI_NO_AUTO_UPDATE").is_some_and(|v| !v.is_empty());
+    let disabled = env::var_os("IGN_NO_AUTO_UPDATE").is_some_and(|v| !v.is_empty());
     if offline || config.offline || disabled || !source::needs_refresh(&store, &config.update) {
         return store;
     }
@@ -209,7 +210,7 @@ fn store(offline: bool, config: &config::Config) -> Store {
         Ok(Updated::Fresh(_)) => source::load(),
         Ok(Updated::Unchanged) => store,
         Err(e) => {
-            eprintln!("gi: could not refresh templates, using local copy ({e})");
+            eprintln!("ign: could not refresh templates, using local copy ({e})");
             store
         }
     }
@@ -235,7 +236,7 @@ fn dispatch(cli: Cli) -> Result<(), Failure> {
             let store = store(offline, &settings()?);
             let hits = store.search(&query);
             if hits.is_empty() {
-                eprintln!("gi: nothing matches '{query}'");
+                eprintln!("ign: nothing matches '{query}'");
                 return Err(Failure::NotFound);
             }
             for t in hits {
@@ -266,13 +267,13 @@ fn dispatch(cli: Cli) -> Result<(), Failure> {
         Some(Cmd::Completions { shell }) => {
             // Built in memory so a closed pipe cannot panic.
             let mut script = Vec::new();
-            clap_complete::generate(shell, &mut command(), "gi", &mut script);
+            clap_complete::generate(shell, &mut command(), "ign", &mut script);
             if shell == clap_complete::Shell::PowerShell {
-                // `gi` is a built-in alias for Get-Item, which would win over gi.exe.
+                // `ign` is not a built-in alias, but remove one in case a profile defines it.
                 out.write_all(&script)?;
                 writeln!(
                     out,
-                    "Remove-Item Alias:gi -Force -ErrorAction SilentlyContinue"
+                    "Remove-Item Alias:ign -Force -ErrorAction SilentlyContinue"
                 )?;
                 return Ok(());
             }
@@ -333,7 +334,7 @@ fn configure(action: ConfigCmd) -> Result<(), Failure> {
             match read_config(&path)? {
                 Some(text) => io::stdout().write_all(text.as_bytes())?,
                 None => eprintln!(
-                    "gi: no config file at {}; run `gi config init`",
+                    "ign: no config file at {}; run `ign config init`",
                     path.display()
                 ),
             }
@@ -351,7 +352,7 @@ fn configure(action: ConfigCmd) -> Result<(), Failure> {
             if let config::Key::Alias(name) | config::Key::Bundle(name) = &key {
                 let name = name.to_lowercase();
                 if name == "help" || command().find_subcommand(&name).is_some() {
-                    eprintln!("gi: '{name}' is also a command; use it as `gi add {name}`");
+                    eprintln!("ign: '{name}' is also a command; use it as `ign add {name}`");
                 }
             }
         }
@@ -413,7 +414,7 @@ fn check_targets(key: &config::Key, values: &[String], next: &str) -> Result<(),
         };
         if found.is_none() {
             missing = true;
-            eprintln!("gi: no template named '{value}'");
+            eprintln!("ign: no template named '{value}'");
         }
     }
     if missing {
@@ -434,7 +435,7 @@ fn add(args: AddArgs, offline: bool) -> Result<(), Failure> {
     for (query, bundle) in config.expand(&args.templates) {
         let Some(found) = store.resolve_with(query, &config.aliases) else {
             missing = true;
-            eprintln!("gi: no template named '{query}'");
+            eprintln!("ign: no template named '{query}'");
             if let Some(bundle) = bundle {
                 eprintln!("    listed in your bundle '{bundle}'");
             }
@@ -453,7 +454,7 @@ fn add(args: AddArgs, offline: bool) -> Result<(), Failure> {
         if !found.others.is_empty() {
             let others: Vec<_> = found.others.iter().map(|t| t.id()).collect();
             eprintln!(
-                "gi: '{query}' resolved to {id}; also: {}",
+                "ign: '{query}' resolved to {id}; also: {}",
                 others.join(", ")
             );
         }

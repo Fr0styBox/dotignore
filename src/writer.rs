@@ -10,11 +10,11 @@ pub struct Section {
 }
 
 fn start(id: &str) -> String {
-    format!("# >>> gi: {id} >>>")
+    format!("# >>> ign: {id} >>>")
 }
 
 fn end(id: &str) -> String {
-    format!("# <<< gi: {id} <<<")
+    format!("# <<< ign: {id} <<<")
 }
 
 pub fn render(section: &Section) -> String {
@@ -100,7 +100,7 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> io::Result<()> {
         fs::create_dir_all(dir)?;
     }
     let mut name = target.file_name().unwrap_or_default().to_os_string();
-    name.push(format!(".gi-tmp-{}", std::process::id()));
+    name.push(format!(".ign-tmp-{}", std::process::id()));
     let tmp = target.with_file_name(name);
     let result = (|| {
         let mut file = OpenOptions::new().write(true).create_new(true).open(&tmp)?;

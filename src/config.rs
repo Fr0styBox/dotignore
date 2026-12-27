@@ -12,27 +12,27 @@ use toml_edit::{DocumentMut, Item, Table, TableLike, Value};
 
 /// Starting content of a new config file.
 pub const TEMPLATE: &str = "\
-# gitignore-cli configuration
-# Edit by hand, or with `gi config set` and `gi config unset`.
+# dotignore configuration
+# Edit by hand, or with `ign config set` and `ign config unset`.
 
-# Use gitignore-cli in offline mode
+# Use dotignore in offline mode
 # false: allow new `.gitignore` templates to be fetched (default)
 # true: disable network access and use only packaged or cached templates
 offline = false
 
 # Template updates. Defaults:
-#   auto = true         refresh templates automatically; `gi update` works for ad-hoc updates
+#   auto = true         refresh templates automatically; `ign update` works for ad-hoc updates
 #   max_age_days = 7    days between automatic refreshes
 [update]
 auto = true
 max_age_days = 7
 
 # Add aliases for fetching templates, e.g. tf = \"Terraform\"
-# `gi list` shows available templates
+# `ign list` shows available templates
 [aliases]
 
 # Bundle sets of templates, e.g. desktop = [\"windows\", \"macos\", \"linux\"]
-# `gi desktop` will generate a .gitignore with all templates from the bundle.
+# `ign desktop` will generate a .gitignore with all templates from the bundle.
 [bundles]
 ";
 
@@ -99,7 +99,7 @@ pub fn config_home() -> Option<PathBuf> {
 }
 
 fn own_dir() -> Option<PathBuf> {
-    config_home().map(|d| d.join("gitignore-cli"))
+    config_home().map(|d| d.join("dotignore"))
 }
 
 pub fn default_path() -> Option<PathBuf> {
@@ -137,7 +137,7 @@ pub fn location() -> Result<Option<Location>, String> {
     let path = PathBuf::from(custom);
     if !path.is_absolute() {
         return Err(format!(
-            "{} must hold an absolute path; run `gi config reset-path`",
+            "{} must hold an absolute path; run `ign config reset-path`",
             pointer.display()
         ));
     }
@@ -257,7 +257,7 @@ pub fn load() -> Result<Config, String> {
         Ok(text) => parse(&text).map_err(|e| format!("{}: {e}", path.display())),
         Err(e) if e.kind() == io::ErrorKind::NotFound && !custom => Ok(Config::default()),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Err(format!(
-            "config file {} does not exist; run `gi config init` or `gi config reset-path`",
+            "config file {} does not exist; run `ign config init` or `ign config reset-path`",
             path.display()
         )),
         Err(e) => Err(format!("cannot read {}: {e}", path.display())),

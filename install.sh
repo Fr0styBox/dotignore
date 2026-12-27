@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
-# Install gi from a prebuilt GitHub release.
-# usage: curl -fsSL https://raw.githubusercontent.com/d-daemon/gitignore-cli/main/install.sh | sh
+# Install ign from a prebuilt GitHub release.
+# usage: curl -fsSL https://raw.githubusercontent.com/d-daemon/dotignore/main/install.sh | sh
 set -eu
 
-releases=https://github.com/d-daemon/gitignore-cli/releases
+releases=https://github.com/d-daemon/dotignore/releases
 tmp=
 staged=
 
@@ -11,10 +11,10 @@ usage() {
     cat <<USAGE
 usage: install.sh [options]
 
-Install the latest gi, or replace the one already in the bin directory.
+Install the latest ign, or replace the one already in the bin directory.
 
 options:
-  -b, --bin-dir DIR      where to put gi (default: ~/.local/bin)
+  -b, --bin-dir DIR      where to put ign (default: ~/.local/bin)
   -v, --version VERSION  release to install, such as v0.1.0 (default: latest)
   -h, --help             show this help
 
@@ -45,7 +45,7 @@ cleanup() {
 }
 
 unsupported() {
-    fail "no prebuilt binary for $1. Try: cargo install gitignore-cli --locked"
+    fail "no prebuilt binary for $1. Try: cargo install dotignore --locked"
 }
 
 # Set target, ext and bin. The targets must match .github/workflows/release.yml.
@@ -53,7 +53,7 @@ detect_target() {
     os=$(uname -s)
     arch=$(uname -m)
     ext=tar.gz
-    bin=gi
+    bin=ign
 
     case $os in
         Darwin)
@@ -84,7 +84,7 @@ detect_target() {
                 *) unsupported "Windows $arch" ;;
             esac
             ext=zip
-            bin=gi.exe
+            bin=ign.exe
             ;;
         *) unsupported "$os $arch" ;;
     esac
@@ -168,7 +168,7 @@ main() {
     archive=
     while read -r sum file; do
         case $file in
-            gitignore-cli-v*-"$target.$ext")
+            dotignore-v*-"$target.$ext")
                 expected=$sum
                 archive=$file
                 ;;
@@ -177,10 +177,10 @@ main() {
     [ -n "$archive" ] || fail "this release has no archive for $target"
 
     name=${archive%".$ext"}
-    tag=${name#gitignore-cli-}
+    tag=${name#dotignore-}
     tag=${tag%"-$target"}
 
-    info "downloading gi $tag for $target"
+    info "downloading ign $tag for $target"
     download "$releases/download/$tag/$archive" "$tmp/$archive"
 
     actual=$(sha256 "$tmp/$archive")
@@ -198,7 +198,7 @@ main() {
 
     # Run the new binary before it replaces a working one. Renaming it into place
     # avoids writing over a binary that may be running.
-    staged=$bin_dir/.gi-install-$$-$bin
+    staged=$bin_dir/.ign-install-$$-$bin
     cp "$tmp/$name/$bin" "$staged" || fail "cannot write to $bin_dir; choose another with --bin-dir"
     chmod 755 "$staged"
     installed=$("$staged" --version) || fail "the downloaded binary does not run on this system"
@@ -209,15 +209,14 @@ main() {
 
     case :$PATH: in
         *:"$bin_dir":* | *:"$bin_dir"/:*)
-            found=$(command -v gi || true)
-            if [ -n "$found" ] && [ "$found" != "$bin_dir/gi" ] && [ "$found" != "$bin_dir/$bin" ]; then
+            found=$(command -v ign || true)
+            if [ -n "$found" ] && [ "$found" != "$bin_dir/ign" ] && [ "$found" != "$bin_dir/$bin" ]; then
                 warn "$found comes before $bin_dir/$bin on your PATH"
             fi
             ;;
         *) warn "$bin_dir is not on your PATH" ;;
     esac
 
-    info "Oh My Zsh users: remove its gitignore plugin, which also defines gi"
 }
 
 # The braces stop a partly downloaded script from running.

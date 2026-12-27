@@ -11,11 +11,11 @@ body:
     attributes:
       label: Search before asking
       description: >
-        Please make sure to search in the [issues](https://github.com/d-daemon/gitignore-cli/issues) first to see
+        Please make sure to search in the [issues](https://github.com/d-daemon/dotignore/issues) first to see
         whether the same issue was reported already.
       options:
         - label: >
-            I searched the [issues](https://github.com/d-daemon/gitignore-cli/issues) and found
+            I searched the [issues](https://github.com/d-daemon/dotignore/issues) and found
             no similar issues.
           required: true
 
@@ -59,23 +59,23 @@ body:
   - type: textarea
     attributes:
       label: Installation Method
-      description: How did you install gitignore-cli?
+      description: How did you install dotignore?
     validations:
       required: true
 
   - type: textarea
     attributes:
       label: Version
-      description: Which version of gitignore-cli did you use?
+      description: Which version of dotignore did you use?
       placeholder: >
-        * Include the output of `gi --version`.
+        * Include the output of `ign --version`.
     validations:
       required: true
 
   - type: textarea
     attributes:
       label: Configuration
-      description: Include your gitignore-cli configuration (e.g. `~/.config/gitignore-cli/config.toml` ) here
+      description: Include your dotignore configuration (e.g. `~/.config/dotignore/config.toml` ) here
     validations:
       required: false
 

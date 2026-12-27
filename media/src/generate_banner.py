@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the gitignore-cli SVG banner"""
+"""Generate the dotignore SVG banner"""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-SVG_CONTENT = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="gitignore-cli">
-  <title>gitignore-cli</title>
-  <desc>Swiss International Typographic Style banner for gitignore-cli in the Tokyo Night night colorway.</desc>
+SVG_CONTENT = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="dotignore">
+  <title>dotignore</title>
+  <desc>Swiss International Typographic Style banner for dotignore in the Tokyo Night night colorway.</desc>
 
   <style>
     .bg { fill: #1a1b26; }
@@ -71,16 +71,16 @@ SVG_CONTENT = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" 
   <rect x="224" y="0" width="20" height="6" fill="#7dcfff" />
 
   <!-- Top Metadata Row -->
-  <text class="meta" x="64" y="42">SYS // <tspan class="meta-bright">git/.gitignore</tspan></text>
-  <text class="meta" x="384" y="42">CLI // <tspan class="meta-bright">GI</tspan></text>
+  <text class="meta" x="64" y="42">SYS // <tspan class="meta-bright">.*ignore</tspan></text>
+  <text class="meta" x="384" y="42">CLI // <tspan class="meta-bright">IGN</tspan></text>
   <text class="meta" x="672" y="42">AUTHOR // <tspan class="meta-bright">d-daemon</tspan></text>
   <text class="meta" x="984" y="42">LANGUAGE // <tspan class="meta-bright">Rust</tspan></text>
 
   <!-- Primary Display Typography (Flush Left) -->
-  <text class="title" x="60" y="182">gitignore<tspan class="title-accent">-cli</tspan></text>
+  <text class="title" x="60" y="182">dot<tspan class="title-accent">ignore</tspan></text>
 
   <!-- Bottom Row: Functional Description & Scope Index -->
-  <text class="sub" x="64" y="286">Standalone template fetcher &amp; combiner for .gitignore</text>
+  <text class="sub" x="64" y="286">Standalone template fetcher &amp; combiner for .*ignore</text>
 
   <g transform="translate(672, 272)">
     <rect x="0" y="0" width="8" height="8" fill="#7aa2f7" />
@@ -158,13 +158,13 @@ def render_png(svg_path: Path, png_path: Path) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate the gitignore-cli SVG banner.")
+    parser = argparse.ArgumentParser(description="Generate the dotignore SVG banner.")
     parser.add_argument(
         "-o",
         "--output",
         type=Path,
-        default=Path("assets/banner.svg"),
-        help="Output SVG path (default: assets/banner.svg)",
+        default=Path("media/banner.svg"),
+        help="Output SVG path (default: media/banner.svg)",
     )
     parser.add_argument(
         "--png",

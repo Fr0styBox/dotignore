@@ -1,6 +1,6 @@
 <div align="center">
     <a href="./media/banner.svg">
-        <img src="./media/banner.svg" alt="gitignore-cli banner">
+        <img src="./media/banner.svg" alt="dotignore banner">
     </a>
 </div>
 
@@ -12,29 +12,29 @@ templates for your project.
 </div>
 
 <p align="center">
-    <a href="https://crates.io/crates/gitignore-cli">
-        <img src="https://img.shields.io/crates/v/gitignore-cli" alt="crates.io">
+    <a href="https://crates.io/crates/dotignore">
+        <img src="https://img.shields.io/crates/v/dotignore" alt="crates.io">
     </a>
     &nbsp;
-    <a href="https://github.com/d-daemon/gitignore-cli/actions/workflows/ci.yml">
-        <img src="https://github.com/d-daemon/gitignore-cli/actions/workflows/ci.yml/badge.svg" alt="CI">
+    <a href="https://github.com/d-daemon/dotignore/actions/workflows/ci.yml">
+        <img src="https://github.com/d-daemon/dotignore/actions/workflows/ci.yml/badge.svg" alt="CI">
     </a>
     &nbsp;
-    <a href="https://github.com/d-daemon/gitignore-cli/blob/main/LICENSE-MIT">
+    <a href="https://github.com/d-daemon/dotignore/blob/main/LICENSE-MIT">
         <img src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue" alt="License">
     </a>
 </p>
 
 <p align="center">
-  <a href="https://d-daemon.github.io/gitignore-cli/">
+  <a href="https://d-daemon.github.io/dotignore/">
     Documentation
   </a>
   ·
-  <a href="https://d-daemon.github.io/gitignore-cli/installation.html">
+  <a href="https://d-daemon.github.io/dotignore/installation.html">
     Installation
   </a>
   ·
-  <a href="https://d-daemon.github.io/gitignore-cli/configuration.html">
+  <a href="https://d-daemon.github.io/dotignore/configuration.html">
     Configuration
   </a>
 
@@ -43,7 +43,7 @@ templates for your project.
 <div align="center">
 <img
     src="./media/create-gitignore.gif"
-    alt="gitignore-cli demo"
+    alt="dotignore demo"
 />
 </div>
 
@@ -51,7 +51,7 @@ templates for your project.
 
 - **Works offline.** The templates are built into the binary.
 - **Keeps your lines.** Each template goes in a marked section;
-  running `gi` again refreshes only that section.
+  running `ign` again refreshes only that section.
 - **Bundles.** Name the set you add to every project, then add it in one word.
 - **Current, on your terms.** Templates refresh weekly, less often, only when
   you ask, or never.
@@ -60,33 +60,33 @@ templates for your project.
 
 ### Curl
 
-Installs `gi` in `~/.local/bin`.
+Installs `ign` in `~/.local/bin`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/d-daemon/gitignore-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/d-daemon/dotignore/main/install.sh | sh
 ```
 
 ### Cargo
 
 ```sh
-cargo install gitignore-cli --locked
+cargo install dotignore --locked
 ```
 
 ### Homebrew
 
 ```sh
-brew install d-daemon/tap/gitignore-cli
+brew install d-daemon/tap/dotignore
 ```
 
 ### Mise
 
 ```sh
-mise use -g github:d-daemon/gitignore-cli
+mise use -g github:d-daemon/dotignore
 ```
 
 Binaries for macOS, Linux and Windows are on the
-[releases page](https://github.com/d-daemon/gitignore-cli/releases). See
-[Installation](https://d-daemon.github.io/gitignore-cli/installation.html) to
+[releases page](https://github.com/d-daemon/dotignore/releases). See
+[Installation](https://d-daemon.github.io/dotignore/installation.html) to
 verify a download.
 
 ## Usage
@@ -94,19 +94,19 @@ verify a download.
 ### Basic usage
 
 ```sh
-# gi <template>
-gi agents python jupyter # create or updates all templates to .gitignore
+# ign <template>
+ign agents python jupyter # create or updates all templates to .gitignore
 ```
 
 ### Examples
 
 ```sh
-gi python macos          # create or update ./.gitignore
-gi --dry-run node        # show the change without writing it
-gi -p global:vim         # print only
-gi -g macos              # Git's global excludes file
-gi search jet            # find templates
-gi update                # fetch the latest templates
+ign python macos          # create or update ./.gitignore
+ign --dry-run node        # show the change without writing it
+ign -p global:vim         # print only
+ign -g macos              # Git's global excludes file
+ign search jet            # find templates
+ign update                # fetch the latest templates
 ```
 
 Add `--append` to update an existing file without being asked.
@@ -116,20 +116,20 @@ Add `--append` to update an existing file without being asked.
 Create bundles and aliases for commonly used templates.
 
 ```sh
-gi config set bundles.desktop windows macos linux vscode intellij
-gi config set aliases.tf Terraform
+ign config set bundles.desktop windows macos linux vscode intellij
+ign config set aliases.tf Terraform
 
 # Adds the "desktop" bundle, terraform, and python to .gitignore
-gi desktop tf python
+ign desktop tf python
 ```
 
-Settings live in `~/.config/gitignore-cli/config.toml`. See
-[Configuration](https://d-daemon.github.io/gitignore-cli/configuration.html).
+Settings live in `~/.config/dotignore/config.toml`. See
+[Configuration](https://d-daemon.github.io/dotignore/configuration.html).
 
 ## Contributing
 
 Bug reports and pull requests are welcome. Run `cargo test` before sending one. See
-[Contributing and releasing](https://d-daemon.github.io/gitignore-cli/contributing.html).
+[Contributing and releasing](https://d-daemon.github.io/dotignore/contributing.html).
 
 Template content comes from [github/gitignore](https://github.com/github/gitignore), so send changes to
 templates there.
