@@ -1,22 +1,22 @@
 # Creating ignore files
 
 ```sh
-gi python macos              # create or update ./.gitignore
-gi python --append           # update an existing file without the prompt
-gi -p global:vim             # print only
-gi --dry-run node            # show the change as a diff
-gi -g macos                  # Git's global excludes file
+ign python macos              # create or update ./.gitignore
+ign python --append           # update an existing file without the prompt
+ign -p global:vim             # print only
+ign --dry-run node            # show the change as a diff
+ign -g macos                  # Git's global excludes file
 ```
 
 ## Finding templates
 
 ```sh
-gi list                      # every template
-gi list global               # one scope: root, global or community
-gi search jet                # names containing "jet"
+ign list                      # every template
+ign list global               # one scope: root, global or community
+ign search jet                # names containing "jet"
 ```
 
-A template is named `NAME` or `SCOPE:NAME`. Names ignore case. Without a scope, `gi` prefers an exact-case
+A template is named `NAME` or `SCOPE:NAME`. Names ignore case. Without a scope, `ign` prefers an exact-case
 match, then `root`, `global` and `community`, and tells you about any other matches.
 
 ## Existing files
@@ -24,15 +24,15 @@ match, then `root`, `global` and `community`, and tells you about any other matc
 Each template is written between two marker lines:
 
 ```text
-# >>> gi: global:macOS >>>
+# >>> ign: global:macOS >>>
 .DS_Store
-# <<< gi: global:macOS <<<
+# <<< ign: global:macOS <<<
 ```
 
-Running `gi` again replaces what is between them and leaves everything else as it was. Don't edit the
-marker lines: `gi` uses them to find the section. Put your own rules outside them.
+Running `ign` again replaces what is between them and leaves everything else as it was. Don't edit the
+marker lines: `ign` uses them to find the section. Put your own rules outside them.
 
-When the file exists and would change, `gi` asks what to do:
+When the file exists and would change, `ign` asks what to do:
 
 | Choice | Result |
 |---|---|

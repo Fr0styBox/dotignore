@@ -1,23 +1,23 @@
 # Commands
 
-`gi --help` and `gi help <command>` print the same information for your installed version.
+`ign --help` and `ign help <command>` print the same information for your installed version.
 
 | Command | Does |
 |---|---|
-| `gi <template>...` | add templates to `./.gitignore` |
-| `gi add <template>...` | the same, for names that are also commands |
-| `gi list [scope]` | list templates |
-| `gi search <text>` | find templates whose name contains the text |
-| `gi update` | download the latest templates |
-| `gi config init [--force]` | write a starter config file |
-| `gi config show` | print the config file |
-| `gi config path` | print its location |
-| `gi config set-path <file>` | keep the config in another file |
-| `gi config reset-path` | go back to the default location |
-| `gi config aliases` | list built-in aliases and yours |
-| `gi config set <key> <value>...` | change a setting |
-| `gi config unset <key>` | remove a setting |
-| `gi completions <shell>` | print a completion script |
+| `ign <template>...` | add templates to `./.gitignore` |
+| `ign add <template>...` | the same, for names that are also commands |
+| `ign list [scope]` | list templates |
+| `ign search <text>` | find templates whose name contains the text |
+| `ign update` | download the latest templates |
+| `ign config init [--force]` | write a starter config file |
+| `ign config show` | print the config file |
+| `ign config path` | print its location |
+| `ign config set-path <file>` | keep the config in another file |
+| `ign config reset-path` | go back to the default location |
+| `ign config aliases` | list built-in aliases and yours |
+| `ign config set <key> <value>...` | change a setting |
+| `ign config unset <key>` | remove a setting |
+| `ign completions <shell>` | print a completion script |
 
 ## Options for adding templates
 
@@ -44,7 +44,7 @@
 
 | Variable | Effect |
 |---|---|
-| `GI_NO_AUTO_UPDATE` | if not empty, no automatic refresh |
+| `IGN_NO_AUTO_UPDATE` | if not empty, no automatic refresh |
 | `XDG_CONFIG_HOME` | where the config is looked for |
 | `XDG_CACHE_HOME` | where downloads are cached |
 | `HTTPS_PROXY` | proxy for downloads |

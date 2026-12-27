@@ -2,14 +2,14 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
-fn gi(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_gi"))
+fn ign(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_ign"))
         .args(args)
         .current_dir(dir)
         .env("HOME", dir)
         .env("XDG_CACHE_HOME", dir.join("cache"))
         .env("XDG_CONFIG_HOME", dir.join("config"))
-        .env("GI_NO_AUTO_UPDATE", "1")
+        .env("IGN_NO_AUTO_UPDATE", "1")
         .env_remove("GIT_CONFIG_GLOBAL")
         .env_remove("GIT_CONFIG_COUNT")
         .stdin(Stdio::null())
@@ -21,15 +21,15 @@ fn gi(dir: &Path, args: &[&str]) -> Output {
 fn creates_then_refuses_to_change_without_a_flag() {
     let d = tempfile::tempdir().unwrap();
     let file = d.path().join(".gitignore");
-    assert!(gi(d.path(), &["python"]).status.success());
+    assert!(ign(d.path(), &["python"]).status.success());
     let first = fs::read_to_string(&file).unwrap();
     assert!(
-        gi(d.path(), &["python"]).status.success(),
+        ign(d.path(), &["python"]).status.success(),
         "no change needs no prompt"
     );
-    assert_eq!(gi(d.path(), &["node"]).status.code(), Some(2));
+    assert_eq!(ign(d.path(), &["node"]).status.code(), Some(2));
     assert_eq!(fs::read_to_string(&file).unwrap(), first);
-    assert!(gi(d.path(), &["node", "--append"]).status.success());
+    assert!(ign(d.path(), &["node", "--append"]).status.success());
     assert!(fs::read_to_string(&file).unwrap().starts_with(&first));
 }
 
@@ -37,7 +37,7 @@ fn creates_then_refuses_to_change_without_a_flag() {
 fn unknown_names_write_nothing_and_exit_3() {
     let d = tempfile::tempdir().unwrap();
     for args in [&["python", "nope"][..], &["-p", "nope"]] {
-        let out = gi(d.path(), args);
+        let out = ign(d.path(), args);
         assert_eq!(out.status.code(), Some(3));
         assert!(out.stdout.is_empty());
     }
@@ -47,23 +47,23 @@ fn unknown_names_write_nothing_and_exit_3() {
 #[test]
 fn flags_work_after_names_and_dry_run_writes_nothing() {
     let d = tempfile::tempdir().unwrap();
-    let out = gi(d.path(), &["python", "-p"]);
+    let out = ign(d.path(), &["python", "-p"]);
     assert!(String::from_utf8_lossy(&out.stdout).contains("__pycache__/"));
-    assert!(gi(d.path(), &["python", "--dry-run"]).status.success());
+    assert!(ign(d.path(), &["python", "--dry-run"]).status.success());
     assert!(!d.path().join(".gitignore").exists());
 }
 
 #[test]
 fn global_honours_git_config_then_xdg() {
     let d = tempfile::tempdir().unwrap();
-    assert!(gi(d.path(), &["-g", "macos"]).status.success());
+    assert!(ign(d.path(), &["-g", "macos"]).status.success());
     assert!(d.path().join("config/git/ignore").exists());
     fs::write(
         d.path().join(".gitconfig"),
         "[core]\n\texcludesFile = ~/mine\n",
     )
     .unwrap();
-    assert!(gi(d.path(), &["-g", "macos"]).status.success());
+    assert!(ign(d.path(), &["-g", "macos"]).status.success());
     assert!(d.path().join("mine").exists());
 }
 
@@ -76,7 +76,7 @@ fn keeps_symlinks_and_permissions() {
     fs::write(&real, "x\n").unwrap();
     fs::set_permissions(&real, fs::Permissions::from_mode(0o640)).unwrap();
     symlink("real", d.path().join(".gitignore")).unwrap();
-    assert!(gi(d.path(), &["python", "--append"]).status.success());
+    assert!(ign(d.path(), &["python", "--append"]).status.success());
     assert!(d.path().join(".gitignore").is_symlink());
     assert_eq!(
         fs::metadata(&real).unwrap().permissions().mode() & 0o777,
@@ -87,24 +87,24 @@ fn keeps_symlinks_and_permissions() {
 #[test]
 fn reads_aliases_from_the_config_file() {
     let d = tempfile::tempdir().unwrap();
-    let dir = d.path().join("config/gitignore-cli");
+    let dir = d.path().join("config/dotignore");
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("config.toml"), "[aliases]\ntf = \"Terraform\"\n").unwrap();
-    let out = gi(d.path(), &["-p", "tf"]);
-    assert!(String::from_utf8_lossy(&out.stdout).starts_with("# >>> gi: root:Terraform >>>"));
+    let out = ign(d.path(), &["-p", "tf"]);
+    assert!(String::from_utf8_lossy(&out.stdout).starts_with("# >>> ign: root:Terraform >>>"));
     fs::write(dir.join("config.toml"), "[aliases").unwrap();
-    let out = gi(d.path(), &["-p", "python"]);
+    let out = ign(d.path(), &["-p", "python"]);
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).contains("config.toml"));
-    assert_eq!(gi(d.path(), &["list"]).status.code(), Some(1));
-    assert!(gi(d.path(), &["completions", "bash"]).status.success());
+    assert_eq!(ign(d.path(), &["list"]).status.code(), Some(1));
+    assert!(ign(d.path(), &["completions", "bash"]).status.success());
 }
 
 #[test]
 fn config_set_and_unset_keep_comments_and_reject_bad_values() {
     let d = tempfile::tempdir().unwrap();
-    let file = d.path().join("config/gitignore-cli/config.toml");
-    let set = |args: &[&str]| gi(d.path(), &[&["config", "set"], args].concat());
+    let file = d.path().join("config/dotignore/config.toml");
+    let set = |args: &[&str]| ign(d.path(), &[&["config", "set"], args].concat());
     assert!(set(&["aliases.tf", "Terraform"]).status.success());
     let text = fs::read_to_string(&file).unwrap();
     fs::write(
@@ -117,7 +117,7 @@ fn config_set_and_unset_keep_comments_and_reject_bad_values() {
     assert!(set(&["offline", "true"]).status.success());
     assert!(set(&["update.max_age_days", "14"]).status.success());
     // Only the values differ from the starter file; every comment stays put.
-    let expected = gitignore_cli::config::TEMPLATE
+    let expected = dotignore::config::TEMPLATE
         .replace("offline = false", "offline = true")
         .replace("max_age_days = 7\n", "max_age_days = 14\n")
         .replace("[aliases]\n", "[aliases]\ntf = \"Node\" # infra\n");
@@ -138,13 +138,13 @@ fn config_set_and_unset_keep_comments_and_reject_bad_values() {
     assert_eq!(fs::read_to_string(&file).unwrap(), text);
 
     for key in ["aliases.Tf", "update.max_age_days"] {
-        assert!(gi(d.path(), &["config", "unset", key]).status.success());
+        assert!(ign(d.path(), &["config", "unset", key]).status.success());
     }
     let expected = expected
         .replace("tf = \"Node\" # infra\n", "")
         .replace("max_age_days = 14\n", "");
     assert_eq!(fs::read_to_string(&file).unwrap(), expected);
-    let again = gi(d.path(), &["config", "unset", "aliases.tf"]);
+    let again = ign(d.path(), &["config", "unset", "aliases.tf"]);
     assert_eq!(again.status.code(), Some(1));
 }
 
@@ -153,12 +153,12 @@ fn config_aliases_lists_built_ins_and_overrides() {
     let d = tempfile::tempdir().unwrap();
     for (key, value) in [("aliases.mac", "global:macOS"), ("aliases.tf", "Terraform")] {
         assert!(
-            gi(d.path(), &["config", "set", key, value])
+            ign(d.path(), &["config", "set", key, value])
                 .status
                 .success()
         );
     }
-    let out = gi(d.path(), &["config", "aliases"]);
+    let out = ign(d.path(), &["config", "aliases"]);
     let text = String::from_utf8_lossy(&out.stdout);
     let rows: Vec<Vec<_>> = text
         .lines()
@@ -178,7 +178,7 @@ fn config_aliases_lists_built_ins_and_overrides() {
 #[test]
 fn bundles_expand_to_their_templates() {
     let d = tempfile::tempdir().unwrap();
-    let out = gi(
+    let out = ign(
         d.path(),
         &[
             "config",
@@ -192,11 +192,11 @@ fn bundles_expand_to_their_templates() {
         ],
     );
     assert!(out.status.success());
-    let out = gi(d.path(), &["-p", "desktop", "macos", "python"]);
+    let out = ign(d.path(), &["-p", "desktop", "macos", "python"]);
     let text = String::from_utf8_lossy(&out.stdout);
     let ids: Vec<_> = text
         .lines()
-        .filter_map(|l| l.strip_prefix("# >>> gi: ")?.strip_suffix(" >>>"))
+        .filter_map(|l| l.strip_prefix("# >>> ign: ")?.strip_suffix(" >>>"))
         .collect();
     assert_eq!(
         ids,
@@ -214,41 +214,41 @@ fn bundles_expand_to_their_templates() {
 #[test]
 fn custom_config_path_is_used_and_must_exist() {
     let d = tempfile::tempdir().unwrap();
-    let custom = d.path().join("dotfiles/gi.toml");
+    let custom = d.path().join("dotfiles/ign.toml");
     assert!(
-        gi(d.path(), &["config", "set-path", "dotfiles/gi.toml"])
+        ign(d.path(), &["config", "set-path", "dotfiles/ign.toml"])
             .status
             .success()
     );
     assert!(
-        gi(d.path(), &["config", "set", "aliases.tf", "Terraform"])
+        ign(d.path(), &["config", "set", "aliases.tf", "Terraform"])
             .status
             .success()
     );
     assert!(fs::read_to_string(&custom).unwrap().contains("Terraform"));
-    assert!(gi(d.path(), &["-p", "tf"]).status.success());
+    assert!(ign(d.path(), &["-p", "tf"]).status.success());
 
     // It may have held `offline = true`, so it must not count as empty.
     fs::remove_file(&custom).unwrap();
-    assert_eq!(gi(d.path(), &["-p", "python"]).status.code(), Some(1));
-    assert!(gi(d.path(), &["config", "reset-path"]).status.success());
-    assert!(gi(d.path(), &["-p", "python"]).status.success());
+    assert_eq!(ign(d.path(), &["-p", "python"]).status.code(), Some(1));
+    assert!(ign(d.path(), &["config", "reset-path"]).status.success());
+    assert!(ign(d.path(), &["-p", "python"]).status.success());
 
     fs::write(&custom, "not toml [").unwrap();
-    let out = gi(d.path(), &["config", "set-path", "dotfiles/gi.toml"]);
+    let out = ign(d.path(), &["config", "set-path", "dotfiles/ign.toml"]);
     assert_eq!(out.status.code(), Some(1));
-    assert!(gi(d.path(), &["-p", "python"]).status.success());
+    assert!(ign(d.path(), &["-p", "python"]).status.success());
 }
 
-/// Like `gi`, but with auto-update left enabled. The dead proxy stops it
+/// Like `ign`, but with auto-update left enabled. The dead proxy stops it
 /// reaching GitHub.
-fn gi_auto_update(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_gi"))
+fn ign_auto_update(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_ign"))
         .args(args)
         .current_dir(dir)
         .env("XDG_CACHE_HOME", dir.join("cache"))
         .env("XDG_CONFIG_HOME", dir.join("config"))
-        .env_remove("GI_NO_AUTO_UPDATE")
+        .env_remove("IGN_NO_AUTO_UPDATE")
         .env_remove("ALL_PROXY")
         .env("HTTPS_PROXY", "http://127.0.0.1:9")
         .output()
@@ -258,9 +258,9 @@ fn gi_auto_update(dir: &Path, args: &[&str]) -> Output {
 #[test]
 fn settings_that_forbid_refreshing_make_no_attempt() {
     let d = tempfile::tempdir().unwrap();
-    let dir = d.path().join("config/gitignore-cli");
+    let dir = d.path().join("config/dotignore");
     fs::create_dir_all(&dir).unwrap();
-    let run = |args: &[&str]| gi_auto_update(d.path(), args);
+    let run = |args: &[&str]| ign_auto_update(d.path(), args);
     // The shortest interval, so only the setting under test holds a refresh back.
     for settings in [
         "offline = true\n[update]\nmax_age_days = 1\n",
@@ -271,7 +271,7 @@ fn settings_that_forbid_refreshing_make_no_attempt() {
             assert!(run(args).status.success());
         }
         // Every attempt is recorded here before connecting.
-        let checked = d.path().join("cache/gitignore-cli/checked");
+        let checked = d.path().join("cache/dotignore/checked");
         assert!(!checked.exists(), "{settings}");
     }
     fs::write(dir.join("config.toml"), "offline = true\n").unwrap();

@@ -1,7 +1,7 @@
-use gitignore_cli::config::Update;
-use gitignore_cli::index::{Scope, Store, builtin_aliases};
-use gitignore_cli::source::{self, Updated};
-use gitignore_cli::writer::{Section, merge};
+use dotignore::config::Update;
+use dotignore::index::{Scope, Store, builtin_aliases};
+use dotignore::source::{self, Updated};
+use dotignore::writer::{Section, merge};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::time::{Duration, UNIX_EPOCH};
@@ -73,14 +73,14 @@ fn merge_is_idempotent_and_keeps_hand_written_lines() {
     let once = merge("mine.txt\n", &sections).unwrap();
     assert_eq!(
         once,
-        "mine.txt\n\n# >>> gi: root:A >>>\n*.a\n!keep.a\n# <<< gi: root:A <<<\n"
+        "mine.txt\n\n# >>> ign: root:A >>>\n*.a\n!keep.a\n# <<< ign: root:A <<<\n"
     );
     assert_eq!(merge(&once, &sections).unwrap(), once);
     let after = format!("{once}tail\n");
     let replaced = merge(&after, &[section("root:A", "*.b")]).unwrap();
     assert_eq!(
         replaced,
-        "mine.txt\n\n# >>> gi: root:A >>>\n*.b\n# <<< gi: root:A <<<\ntail\n"
+        "mine.txt\n\n# >>> ign: root:A >>>\n*.b\n# <<< ign: root:A <<<\ntail\n"
     );
 }
 
@@ -88,8 +88,8 @@ fn merge_is_idempotent_and_keeps_hand_written_lines() {
 fn merge_keeps_crlf_and_rejects_broken_markers() {
     let out = merge("x\r\n", &[section("root:A", "a\nb")]).unwrap();
     assert!(!out.replace("\r\n", "").contains('\n'));
-    assert!(merge("# >>> gi: root:A >>>\nmine\n", &[section("root:A", "a")]).is_err());
-    assert!(merge("# <<< gi: root:A <<<\n", &[section("root:A", "a")]).is_err());
+    assert!(merge("# >>> ign: root:A >>>\nmine\n", &[section("root:A", "a")]).is_err());
+    assert!(merge("# <<< ign: root:A <<<\n", &[section("root:A", "a")]).is_err());
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn update_stores_good_archives_and_keeps_them_on_failure() {
 #[test]
 fn user_aliases_add_override_and_shadow() {
     let store = source::embedded();
-    let config = gitignore_cli::config::parse(
+    let config = dotignore::config::parse(
         "[aliases]\nTF = \"Terraform\"\nmac = \"global:Windows\"\npython = \"node\"\na = \"tf\"\n",
     )
     .unwrap();
@@ -185,7 +185,7 @@ fn user_aliases_add_override_and_shadow() {
 
 #[test]
 fn config_mistakes_are_errors() {
-    use gitignore_cli::config::parse;
+    use dotignore::config::parse;
     assert!(!parse("").unwrap().offline);
     assert!(parse("offline = true\n[aliases]").unwrap().offline);
     assert!(parse("[aliases]\noffline = \"true\"").is_err());

@@ -23,10 +23,10 @@ pub fn cache_dir() -> Option<PathBuf> {
     var("XDG_CACHE_HOME")
         .or_else(|| var("LOCALAPPDATA"))
         .or_else(|| var("HOME").map(|h| h.join(".cache")))
-        .map(|d| d.join("gitignore-cli"))
+        .map(|d| d.join("dotignore"))
 }
 
-/// The newer of the cached and embedded snapshots, so upgrading `gi` never
+/// The newer of the cached and embedded snapshots, so upgrading `ign` never
 /// leaves an old cache in charge.
 pub fn load() -> Store {
     let cached = cache_dir()
@@ -84,7 +84,7 @@ pub fn update(url: &str, dir: &std::path::Path, timeout: Duration) -> Result<Upd
         )
         .build()
         .into();
-    let mut request = agent.get(url).header("user-agent", "gitignore-cli");
+    let mut request = agent.get(url).header("user-agent", "dotignore");
     if archive.exists()
         && let Ok(etag) = fs::read_to_string(&etag_file)
     {

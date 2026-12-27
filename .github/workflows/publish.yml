@@ -24,8 +24,8 @@ jobs:
         run: |
           version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
           status=$(curl -sS -o /dev/null -w '%{http_code}' \
-            -A "gitignore-cli release (https://github.com/$GITHUB_REPOSITORY)" \
-            "https://crates.io/api/v1/crates/gitignore-cli/$version")
+            -A "dotignore release (https://github.com/$GITHUB_REPOSITORY)" \
+            "https://crates.io/api/v1/crates/dotignore/$version")
           case $status in
             200) echo "published=true" >>"$GITHUB_OUTPUT" ;;
             404) echo "published=false" >>"$GITHUB_OUTPUT" ;;

@@ -109,22 +109,22 @@ jobs:
       - name: Smoke test
         shell: bash
         run: |
-          gi="target/$TARGET/release/gi"
-          "$gi" --version
+          ign="target/$TARGET/release/ign"
+          "$ign" --version
           # Not grep -q: closing the pipe early is an error on Windows.
-          "$gi" --offline -p python | grep __pycache__/ >/dev/null
+          "$ign" --offline -p python | grep __pycache__/ >/dev/null
       - name: Package
         shell: bash
         run: |
-          name="gitignore-cli-v$VERSION-$TARGET"
+          name="dotignore-v$VERSION-$TARGET"
           mkdir -p "dist/$name"
           cp LICENSE-MIT LICENSE-APACHE README.md THIRD-PARTY-LICENSES "dist/$name/"
           cd dist
           if [[ $RUNNER_OS == Windows ]]; then
-            cp "../target/$TARGET/release/gi.exe" "$name/"
+            cp "../target/$TARGET/release/ign.exe" "$name/"
             7z a "$name.zip" "$name"
           else
-            cp "../target/$TARGET/release/gi" "$name/"
+            cp "../target/$TARGET/release/ign" "$name/"
             tar -czf "$name.tar.gz" "$name"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -189,16 +189,16 @@ jobs:
       - name: Update the formula
         run: |
           mkdir -p tap/Formula
-          ./scripts/homebrew-formula.sh "$VERSION" SHA256SUMS >tap/Formula/gitignore-cli.rb
+          ./scripts/homebrew-formula.sh "$VERSION" SHA256SUMS >tap/Formula/dotignore.rb
           cd tap
-          git add Formula/gitignore-cli.rb
+          git add Formula/dotignore.rb
           if git diff --cached --quiet; then
             echo "Formula is already up to date"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "gitignore-cli $VERSION"
+          git commit -m "dotignore $VERSION"
           git push
 
   publish:

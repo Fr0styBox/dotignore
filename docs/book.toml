@@ -1,10 +1,10 @@
 [book]
-title = "gitignore-cli"
+title = "dotignore"
 description = "Build .gitignore files from github/gitignore templates"
 authors = ["Armani Tran Ung"]
 language = "en"
 
 [output.html]
-git-repository-url = "https://github.com/d-daemon/gitignore-cli"
-edit-url-template = "https://github.com/d-daemon/gitignore-cli/edit/main/docs/{path}"
-site-url = "/gitignore-cli/"
+git-repository-url = "https://github.com/d-daemon/dotignore"
+edit-url-template = "https://github.com/d-daemon/dotignore/edit/main/docs/{path}"
+site-url = "/dotignore/"

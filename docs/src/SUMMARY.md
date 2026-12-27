@@ -2,7 +2,7 @@
 
 [Introduction](introduction.md)
 
-# Using gi
+# Using ign
 
 - [Installation](installation.md)
 - [Creating ignore files](usage.md)

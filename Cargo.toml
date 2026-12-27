@@ -1,20 +1,20 @@
 [package]
-name = "gitignore-cli"
+name = "dotignore"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 
-description = "Build .gitignore files from github/gitignore templates"
+description = "Build .*ignore files from github/gitignore templates"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/d-daemon/gitignore-cli"
-documentation = "https://d-daemon.github.io/gitignore-cli/"
+repository = "https://github.com/d-daemon/dotignore"
+documentation = "https://d-daemon.github.io/dotignore/"
 readme = "README.md"
 keywords = ["gitignore", "git", "cli", "templates"]
 categories = ["command-line-utilities", "development-tools"]
 exclude = ["/.github", "/.gitattributes", "/.gitignore", "/docs", "/install.sh", "/scripts", "/about.*"]
 
 [[bin]]
-name = "gi"
+name = "ign"
 path = "src/main.rs"
 
 [dependencies]
@@ -27,7 +27,7 @@ similar = "3.3.0"
 tar = "0.4.47"
 toml = "1.2.3"
 toml_edit = "0.25"
-ureq = { version = "3.6.0", features = ["platform-verifier"] }
+ureq = { version = "3.6.1", features = ["platform-verifier"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"
