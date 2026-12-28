@@ -41,6 +41,13 @@ cargo install dotignore --locked
 mise use -g github:d-daemon/dotignore
 ```
 
+### Linux distributions
+
+There are no distribution packages yet. On Alpine, Arch/Manjaro, Debian/Ubuntu, Fedora and Gentoo, use the
+install script, Cargo or a prebuilt binary. The
+[installation guide](https://d-daemon.github.io/dotignore/installation.html#linux-distributions) lists the
+build tools each distribution needs for Cargo.
+
 For Windows and manual downloads, see
 [Installation](https://d-daemon.github.io/dotignore/installation.html).
 

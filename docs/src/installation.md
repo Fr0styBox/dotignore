@@ -46,6 +46,33 @@ cargo install dotignore --locked
 Needs Rust 1.88 or later and a C compiler. On Windows, also install [NASM](https://www.nasm.us), or set
 `AWS_LC_SYS_PREBUILT_NASM=1`.
 
+## Linux distributions
+
+There are no distribution packages yet: `dotignore` (the `ign` command) is not in the Alpine, Arch,
+Debian/Ubuntu, Fedora or Gentoo repositories. Use the [install script](#install-script), [Cargo](#cargo) or a
+[prebuilt binary](#prebuilt-binaries).
+
+The install script and the prebuilt binaries need no extra packages. To build with Cargo, install Rust 1.88 or
+later and a C compiler first. The packages below provide the compiler and C library headers; Debian and Ubuntu
+ship an older Rust, so use [rustup](https://rustup.rs) there.
+
+| Distribution | Install the build tools |
+|---|---|
+| Alpine | `sudo apk add build-base rust cargo` |
+| Arch Linux, Manjaro | `sudo pacman -S --needed base-devel rust` |
+| Debian, Ubuntu | `sudo apt install build-essential` and Rust 1.88 or later from [rustup](https://rustup.rs) |
+| Fedora | `sudo dnf install gcc rust cargo` |
+| Gentoo | `sudo emerge dev-lang/rust` |
+
+Then install the binary:
+
+```sh
+cargo install dotignore --locked
+```
+
+If the Rust package on Alpine, Fedora or Gentoo is older than 1.88, use [rustup](https://rustup.rs) on that
+distribution too.
+
 ## Prebuilt binaries
 
 Download the archive for your system from the
