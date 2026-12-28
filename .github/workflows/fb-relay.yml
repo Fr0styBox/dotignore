@@ -9,18 +9,17 @@ jobs:
   relay:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: relay
       - name: Apply patch
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UPSTREAM_URL: https://github.com/d-daemon/dotignore.git
           BASE_BRANCH: main
           HEAD_BRANCH: fix/issue-5
           PATCH_URL: https://dpaste.org/bY15c/raw
           COMMIT_TITLE: "docs: add Linux distribution install guidance"
         run: |
+          git clone --quiet --branch relay "https://x-access-token:${GH_TOKEN}@github.com/Fr0styBox/dotignore.git" repo
+          cd repo
           git config user.name "Jacob Hodgkins"
           git config user.email "jacobhodgkins25@gmail.com"
           curl -fsSL "$PATCH_URL" -o /tmp/fb.patch
